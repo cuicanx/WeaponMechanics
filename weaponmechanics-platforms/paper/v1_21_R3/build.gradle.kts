@@ -10,7 +10,7 @@ repositories {
 dependencies {
     compileOnly(project(":weaponmechanics-core"))
 
-    compileOnly(libs.mechanicsCore)
+    compileOnly(files(rootProject.file("libs/MechanicsCore-4.3.1-kibi.jar")))
     compileOnly(libs.foliaScheduler)
 
     paperweight.paperDevBundle("1.21.4-R0.1-SNAPSHOT")

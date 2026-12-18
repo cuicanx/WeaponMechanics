@@ -10,7 +10,7 @@ plugins {
 dependencies {
     // Core Minecraft dependencies
     compileOnly(libs.paper)
-    compileOnly(libs.mechanicsCore)
+    compileOnly(files(rootProject.file("libs/MechanicsCore-4.3.1-kibi.jar")))
     compileOnly(libs.packetEvents)
 
     // External "hooks" or plugins that we might interact with
