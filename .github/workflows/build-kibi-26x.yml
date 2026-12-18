@@ -29,6 +29,25 @@ jobs:
 
       # configuration cache conflicts with paperweight's file-tree-based module
       # inclusion here; disable it for the build.
+      # Verify the NMS APIs used by the copied v26_1_R1 compat class still exist
+      # with compatible semantics on 26.2/26.3 (compile success alone is not enough).
+      - name: Verify compat NMS signatures
+        continue-on-error: true
+        run: |
+          ./gradlew :v26_2_R1:compileJava :v26_3_R1:compileJava --no-daemon --no-configuration-cache >/tmp/wm_probe.log 2>&1 || true
+          for V in v26_2_R1 v26_3_R1; do
+            JAR="./weaponmechanics-platforms/paper/$V/.gradle/caches/paperweight/taskCache/mappedServerJar.jar"
+            echo "===== $V ====="
+            echo "-- PositionMoveRotation ctors --"
+            javap -p -classpath "$JAR" net.minecraft.world.entity.PositionMoveRotation 2>/dev/null | grep -E "PositionMoveRotation\(|of\(" | head -5
+            echo "-- ClientboundPlayerPositionPacket.of --"
+            javap -p -classpath "$JAR" net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket 2>/dev/null | grep -E " static .* of\(" | head -3
+            echo "-- damageSources / recordDamage / setLastHurtByPlayer --"
+            javap -p -classpath "$JAR" net.minecraft.world.entity.LivingEntity 2>/dev/null | grep -iE "damageSources|recordDamage|setLastHurtByPlayer|setLastHurtByMob" | head -10
+            echo "-- Relative constants --"
+            javap -p -classpath "$JAR" net.minecraft.world.entity.Relative 2>/dev/null | grep -E "static final" | head -15
+          done
+
       - name: Build shadowJar
         run: ./gradlew :weaponmechanics-build:shadowJar --no-daemon --stacktrace --no-configuration-cache
         env:
